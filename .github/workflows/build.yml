@@ -1,0 +1,28 @@
+name: Build
+
+on:
+  push:
+    branches:
+        - master
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up Python 3.8
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.8'
+    - name: install-dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pyinstaller
+        pip install -r requirements.txt
+    - name: build-bundle
+      run: |
+        pyinstaller src/cadnano_oxDNA.py --onefile --paths src/
+    - uses: actions/upload-artifact@v3
+      with:
+        name: cadnano_oxDNA-win
+        path: dist/cadnano_oxDNA.exe
