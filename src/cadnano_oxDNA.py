@@ -713,7 +713,7 @@ if __name__ == '__main__':
         sequence_file = open(sequence_filename, "r")
         base.Logger.log("Using sequence file '%s'" % sequence_filename, base.Logger.INFO)
         # with this we can remove all whitespace and we don't have issues with the different newline sequences (\n vs \r\n)
-        pattern = re.compile('\s+')
+        pattern = re.compile(r'\s+')
         lines = sequence_file.readlines()
         for line in lines:
             seq = []

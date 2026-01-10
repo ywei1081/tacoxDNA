@@ -3,7 +3,7 @@ Utility functions.
 base.py includes the classes: System, Strand, Nucleotide
     - Make initial configurations (generate.py)
     - Get detailed energy information (process_data/)
-    - If you want to use it with oxRNA, you have to set environment variable OXRNA to 1  (export OXRNA=1) 
+    - If you want to use it with oxRNA, you have to set environment variable OXRNA to 1  (export OXRNA=1)
 """
 import sys
 import numpy as np
@@ -28,7 +28,7 @@ try:
     FLT_EPSILON = np.finfo(np.float).eps
 except:
     FLT_EPSILON = 2.2204460492503131e-16
-    
+
 # oxDNA constants
 POS_BACK = -0.4
 POS_STACK = 0.34
@@ -80,14 +80,14 @@ class Logger(object):
 
     @staticmethod
     def log(msg, level=None, additional=None):
-        if level == None: 
+        if level == None:
             level = Logger.INFO
-        if level < Logger.debug_level: 
+        if level < Logger.debug_level:
             return
 
         if additional != None and Logger.debug_level == Logger.DEBUG:
             print("%s: %s (additional info: '%s')" % (Logger.messages[level], msg, additional), file=sys.stderr)
-        else: 
+        else:
             print("%s: %s" % (Logger.messages[level], msg), file=sys.stderr)
 
     @staticmethod
@@ -112,16 +112,16 @@ class Nucleotide():
     base --- Identity of base, which must be designated with either numbers or
         letters (this is called type in the c++ code). Confusingly enough, this
         is similar to Particle.btype in oxDNA.
-        
+
         Number: {0,1,2,3} or any number in between (-inf,-7) and (10, inf)
         To use specific sequences (or an alphabet large than four) one should
         start from the complementary pair 10 and -7. Complementary pairs are
         such that base_1 + base_2 = 3;
-        
+
         Letter: {A,G,T,C} (these will be translated to {0, 1, 3, 2}).
-        
+
         These are set in the dictionaries: number_to_base, base_to_number
-    
+
     btype--- Identity of base. Unused at the moment.
 
     pair --- Base-paired Nucleotide, used in oxView output
@@ -139,7 +139,7 @@ class Nucleotide():
         self._a3 = np.array(a3)
         self._original_base = base
         # base should be an integer
-        if isinstance(base, int) or isinstance(base, np.int_):
+        if isinstance(base, int) or np.issubdtype(base, np.integer):
             pass
         else:
             try:
@@ -227,7 +227,7 @@ class Nucleotide():
         if PBC:
             dr -= box * np.rint (dr / box)
         return dr
-    
+
     def is_uracil(self):
         return isinstance(self._original_base, str) and self._original_base.lower() == "u"
 
@@ -254,13 +254,13 @@ class Nucleotide():
         """
         if self.is_uracil():
             return "U"
-        
+
         if type(self._base) is not int:
             try:
                 number_to_base[self._base]
             except KeyError:
                 Logger.log("Nucleotide.get_base(): nucleotide %d: unknown base type '%d', defaulting to 12 (A)" % (self.index, self._base), Logger.WARNING)
-        
+
         if self._base in [0, 1, 2, 3]:
             return number_to_base[self._base]
         else:
@@ -326,10 +326,10 @@ class Strand():
         self.set_cm_pos(new_pos)
 
     def rotate(self, R, origin=None):
-        if origin == None: 
+        if origin == None:
             origin = self.cm_pos
 
-        for n in self._nucleotides: 
+        for n in self._nucleotides:
             n.rotate(R, origin)
 
     def append(self, other):
@@ -351,13 +351,13 @@ class Strand():
         return ret
 
     def get_slice(self, start=0, end=None):
-        if end is None: 
+        if end is None:
             end = self.get_length()
-            
+
         if end > self.get_length():
             print("The given end parameter is larger than the number of nucleotides of the strand (%d > %d)" % (end, self.get_length()), file=sys.stderr)
             raise ValueError
-            
+
         ret = Strand()
         for i in range(start, end):
             ret.add_nucleotide(self._nucleotides[i].copy())
@@ -448,7 +448,7 @@ class Strand():
     cm_pos = property(get_cm_pos, set_cm_pos)
     N = property(get_length)
     sequence = property(get_sequence)
-    
+
     def make_circular(self, check_join_len=False):
         if check_join_len:
             dr = self._nucleotides[-1].distance (self._nucleotides[0], PBC=False)
@@ -459,7 +459,7 @@ class Strand():
 
     def make_noncircular(self):
         self._circular = False
-        
+
     def is_circular(self):
         return self._circular
 
@@ -528,7 +528,7 @@ class System(object):
         self.E_kin = E_kin
         self.E_tot = E_pot + E_kin
         self.cells_done = False
-        
+
         Nucleotide.index = 0
         Strand.index = 0
 
@@ -705,7 +705,7 @@ class System(object):
                     self._sequences.pop()
                 return False
 
-        elif not self.add_strand(ss, check_overlap): 
+        elif not self.add_strand(ss, check_overlap):
             return False
 
         return True
@@ -776,7 +776,7 @@ class System(object):
             sc, st = s._get_lorenzo_output()
             topology += st
             conf += sc
-            
+
         with open(conf_name, "w") as f:
             f.write(conf)
             f.close()
@@ -876,4 +876,4 @@ class System(object):
         f = open(filename, "w")
         f.write(nupack_string)
         f.close()
-        
+
