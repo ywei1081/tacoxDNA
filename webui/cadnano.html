@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<head>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+    <script src="./scripts.js"></script>
+    <script src="./scaffolds.js"></script>
+    <script src="./ui.js"></script>
+</head>
+<html>
+    <body>
+        <fieldset id="file-field">
+            <legend>cadnano design file</legend>
+            <input type="file" onchange="handleFileChange()" id="design" name="design" accept="application/json" autocomplete="off">
+        </fieldset>
+        <br>
+        <fieldset id="lattice-field">
+            <legend>lattice type</legend>
+            <input type="radio" onchange="handleLatticeChange()" id="sq" name="lattice" value="sq" disabled autocomplete="off"/>
+            <label for="sq">square</label>
+            <input type="radio" onchange="handleLatticeChange()" id="hc" name="lattice" value="hc" disabled autocomplete="off"/>
+            <label for="hc">honeycomb</label>
+        </fieldset>
+        <fieldset>
+            <legend>scaffold sequence</legend>
+            <div id="scaffold-field"></div>
+        </fieldset>
+
+        <br>
+        <!-- autocomplete for a button may seem odd but is necessary to prevent firefox from persisting state after Ctrl+R refresh -->
+        <button id="generate" onclick="handleGenerate()" disabled autocomplete="off">generate</button>
+        <br><br>
+
+        <fieldset>
+            <legend>console</legend>
+            <button onclick="document.querySelector('#console').innerHTML=''">clear</button>
+            <pre id="console" style="text-wrap: auto;"></pre>
+        </fieldset>
+
+    </body>
+</html>

@@ -3,7 +3,7 @@ import sys
 from typing import Literal
 
 
-def detect_lattice_type(cadnano_json) -> Literal["sq", "he"]:
+def detect_lattice_type(cadnano_json) -> Literal["sq", "he", "unknown"]:
     """
     Detect whether the design uses square or honeycomb lattice from the cadnano file.
     Uses Cadnano2's base count logic to determine the lattice type.
@@ -24,12 +24,7 @@ def detect_lattice_type(cadnano_json) -> Literal["sq", "he"]:
 
     # Use Cadnano2's logic for determining lattice type
     if numBases % 21 == 0 and numBases % 32 == 0:
-        while True:
-            response = input("Is this a square lattice design? [sq/he] ").lower()
-            if response in ["sq", "he"]:
-                return response
-            else:
-                print("Invalid input. Please enter 'sq' for square or 'he' for honeycomb.")
+        return "unknown"
     elif numBases % 21 == 0:  # Honeycomb has 21 bases per step
         return "he"
     elif numBases % 32 == 0:  # Square has 32 bases per step
@@ -64,5 +59,4 @@ if __name__ == "__main__":
         print(f"\t{sys.argv[0]} cadnano_file", file=sys.stderr)
         sys.exit(1)
 
-    lattice_type = get_lattice_type(sys.argv[1])
-    print(lattice_type)
+    print(get_lattice_type(sys.argv[1]))

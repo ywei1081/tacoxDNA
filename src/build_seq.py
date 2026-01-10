@@ -1,8 +1,10 @@
+#!/usr/bin/env python3
 import json
 import io
 import dataclasses
 import argparse
 import re
+import sys
 import functools
 
 
@@ -70,7 +72,7 @@ class CadnanoDesign:
             print('Circular scaffold detected\n'
                   'cadnano "Seq" result may be inconsistent with CIRCULAR scaffold if any edit '
                   'to scaffold was done before or after `Seq` is used. Always re-open the design '
-                  'file in cadnano before assigning sequence to circular scaffold.')
+                  'file in cadnano before assigning sequence to circular scaffold.', file=sys.stderr)
             end = self.find_loop_end(slot)
             head = self._scaf_next(end)
             self._vhelices[end.helix].scaf[end.base][2] = -1  # break loop for ease of seq step
@@ -171,7 +173,7 @@ class SeqBuilder:
                              f'expect {scaf_size} bases, only got {seq_len} bases')
         elif scaf_size < seq_len:
             print(f'Provided sequence is longer than ({seq_len} > {scaf_size}) scaffold at '
-                  f'{head.helix}[{head.base}], excess will be ignored')
+                  f'{head.helix}[{head.base}], excess will be ignored', file=sys.stderr)
 
     def apply_seq(self, head: Slot, scaffold_seq: str):
         if head not in self._design.heads:
